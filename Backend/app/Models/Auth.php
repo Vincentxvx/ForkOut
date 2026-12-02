@@ -17,6 +17,6 @@ public static function checkUser($username, $email)
     }
     public static function createUser($username, $email, $password)
     {
-        return DB::insert('INSERT INTO user (username, email, password_hash) VALUES (?, ?, ?)', [$username, $email, $password]);
+        return DB::insert('INSERT INTO user (username, email, password_hash,profile_pic) VALUES (?, ?, ?, 0)', [$username, $email, $password]);
     }
 }
