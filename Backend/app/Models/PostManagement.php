@@ -59,5 +59,50 @@ class PostManagement extends Model
     public static function recipe_instruction($recipeID, $stepNumber, $instruction){
         return DB::insert('INSERT INTO instruction (recipe_id, step_number, instruction) VALUES (?, ?, ?)', [$recipeID, $stepNumber, $instruction]);
     }
-}
 
+    public static function recipeDetails($recipeId)
+    {
+        return DB::table('recipe')
+            ->select('recipe_id', 'user_id', 'name', 'description', 'prep_time', 'media_url', 'status', 'calorie', 'protein', 'fat', 'carbs')
+            ->where('recipe_id', $recipeId)
+            ->first();
+    }
+
+    public static function recipeIngredients($recipeId)
+    {
+        return DB::select(
+            'SELECT ri.ingredient_id, i.name, ri.amount AS quantity, ri.unit
+             FROM recipe_ingredient ri
+             JOIN ingredient i ON i.ingredient_id = ri.ingredient_id
+             WHERE ri.recipe_id = ?',
+            [$recipeId]
+        );
+    }
+
+    public static function recipeInstructions($recipeId)
+    {
+        return DB::select(
+            'SELECT step_number, instruction FROM instruction WHERE recipe_id = ? ORDER BY step_number',
+            [$recipeId]
+        );
+    }
+
+    public static function recipeUpdate($recipeId, $name, $description, $prepTime, $nutrients, $newPath = null)
+    {
+        $fields = [
+            'name'        => $name,
+            'description' => $description,
+            'prep_time'   => $prepTime,
+            'calorie'     => $nutrients['kcal'],
+            'protein'     => $nutrients['protein'],
+            'fat'         => $nutrients['fat'],
+            'carbs'       => $nutrients['carbs'],
+        ];
+
+        if ($newPath !== null) {
+            $fields['media_url'] = $newPath;
+        }
+
+        return DB::table('recipe')->where('recipe_id', $recipeId)->update($fields);
+    }
+}

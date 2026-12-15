@@ -18,6 +18,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/recipe/ingredient', [PostManagementController::class, 'ingredient']);
     Route::post('/recipe/upload', [PostManagementController::class, 'upload']);
     Route::delete('/recipe/delete', [PostManagementController::class, 'delete']);
+    Route::get('/recipe/show/{id}', [PostManagementController::class, 'show']);
+    Route::put('/recipe/update/{id}',[PostManagementController::class,'update']);
 
     
 });
